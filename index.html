@@ -5,16 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>المروحة</title>
 <meta name="claude:search" content="A dark, mobile-first interactive page in Arabic where a black bamboo hand fan with a blue peony panel opens, waves once and turns into an arc of question cards. Each answered card flies up and becomes a slat of a smaller fan that builds like a progress bar. It resembles a card carousel or a personal quiz.">
+<script src="content.js"></script>
 <script src="config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=El+Messiri:wght@500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#050607;--ink:#eef7fb;--blue:#2aa3dc;--deep:#0a3552;--soft:#bfe9fb}
+:root{color-scheme:dark;--bg:#050607;--bgtop:#0d2636;--ink:#eef7fb;--blue:#2aa3dc;--deep:#0a3552;--soft:#bfe9fb;--c1:#2c9fd5;--c2:#136597;--c3:#0a3552;--fh:"El Messiri";--fb:"Tajawal";--fq:"Cormorant Garamond"}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;background:radial-gradient(120% 70% at 50% 0%,#0d2636 0%,#06090c 55%,var(--bg) 100%) fixed;color:var(--ink);font:17px/1.6 "Tajawal",system-ui,sans-serif;overflow:hidden}
-h1,h2,h3{font-family:"El Messiri","Tajawal",serif;margin:0;line-height:1.35;font-weight:700}
+body{margin:0;background:radial-gradient(120% 70% at 50% 0%,var(--bgtop) 0%,var(--bg) 70%) fixed;color:var(--ink);font:17px/1.6 var(--fb),"Tajawal",system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:var(--fh),"El Messiri","Tajawal",serif;margin:0;line-height:1.35;font-weight:700}
 button,input,textarea{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -63,7 +64,7 @@ button,input,textarea{font:inherit;color:inherit}
 .back.out{opacity:0;transform:rotate(0deg) translateY(40px) scale(.85)}
 
 .front{z-index:10;padding:22px 20px 18px;display:flex;flex-direction:column;gap:12px;overflow:hidden auto;overscroll-behavior:contain;
-  background:linear-gradient(165deg,#2c9fd5 0%,#136597 45%,#0a3552 100%);border:1px solid rgba(255,255,255,.2);
+  background:linear-gradient(165deg,var(--c1) 0%,var(--c2) 45%,var(--c3) 100%);border:1px solid rgba(255,255,255,.2);
   box-shadow:0 34px 70px -24px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.25)}
 .front::before{content:"";position:absolute;width:62%;aspect-ratio:1;top:-8%;left:-14%;background:var(--flower) center/contain no-repeat;opacity:.28;pointer-events:none}
 .front > *{position:relative}
@@ -96,7 +97,7 @@ button,input,textarea{font:inherit;color:inherit}
 .front.quote{justify-content:center;gap:26px;background:linear-gradient(170deg,#0d1f2b,#071119 70%,#050a0f);border-color:rgba(120,205,245,.35)}
 .front.quote::before{opacity:.12}
 .qa{margin:0;font-size:15px;line-height:1.8;color:#9fc3d4;animation:pop .9s ease both}
-.qe{margin:0;font:italic 500 clamp(25px,7vw,31px)/1.3 "Cormorant Garamond",Georgia,serif;color:#fff;text-align:center;animation:pop 1.2s ease 1.6s both}
+.qe{margin:0;font:italic 500 clamp(25px,7vw,31px)/1.3 var(--fq),"Cormorant Garamond",Georgia,serif;color:#fff;text-align:center;animation:pop 1.2s ease 1.6s both}
 .qe::before{content:"“";display:block;font-size:60px;line-height:.6;color:var(--blue);margin-bottom:6px}
 .arrow{align-self:center;width:56px;height:56px;border-radius:50%;font-size:24px;padding:0;margin-top:18px;animation:bob 1.4s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(6px)}}
@@ -120,14 +121,14 @@ button,input,textarea{font:inherit;color:inherit}
 {
 /* ======================= الإعدادات ======================= */
 const CONFIG = {
-  name: "جهاد",
+  name: (window.FAN_THEME && window.FAN_THEME.name) || "جهاد",
   // رابط Google Apps Script: بيتحط في ملف config.js
   sheetUrl: (window.FAN_CONFIG && window.FAN_CONFIG.sheetUrl) || "",
   web3formsKey: ""
 };
 /* ========================================================= */
 
-const N = CONFIG.name;
+let N = CONFIG.name;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const sleep = ms => new Promise(r => setTimeout(r, reduce ? Math.min(ms, 150) : ms));
 const $ = id => document.getElementById(id);
@@ -201,37 +202,39 @@ top.set(1);
 const BLADES_PER_Q = 3;
 let herName = "";
 const nm = () => esc(herName || N);
-const fill = t => (t || "").replaceAll("{n}", nm());
+const fill = t => esc(t || "").replaceAll("{n}", nm());
 
 /* ---------- flow ---------- */
-const S = {
-  rules: {type: "note", text: "قبل ما نبدأ ⚠️", sub: "اللعبة دي بتتلعب مرة واحدة بس، ومش هتفتح تاني… فركّزي في اختياراتك 🧐", btn: "يلا نبدأ 🎮", next: "name"},
-  name: {type: "q", text: "قبل ما نبدأ اللعبة… اسمك إيه؟ 😄", input: {ph: "اكتبي اسمك هنا"}, isName: true, next: "hello"},
-  hello: {type: "inter", text: "أهلاً يا {n} 👋", sub: "يلا نلعب لعبة صغيرة… كام سؤال، ووعد مش هطوّل 😄", next: "w1"},
-  w1: {type: "q", text: "إيه أكتر حاجة بتحبيها في شغلك؟", input: {ph: "اكتبي هنا"}, next: "w2"},
-  w2: {type: "q", text: "إيه أكتر حاجة بتحبيها في يوم الشغل؟", input: {ph: "اكتبي هنا"}, next: "w3"},
-  w3: {type: "q", text: "مين أقرب حد ليكي في الشغل؟", opts: [{t: "هكتب اسمه ✍️", input: {ph: "اكتبي الاسم هنا"}}, {t: "أتمنى أكون أنا 🙈"}], next: "knew"},
-  knew: {type: "inter", text: "كنت عارف إنو نو على فكرة 🤣🤣", next: "say1"},
-  say1: {type: "inter", text: "كنت عايز أقول ااااااا…", next: "say2"},
-  say2: {type: "q", text: "أقول اااا؟ 😅", opts: [{t: "لا إحنا بننام بدري 😴"}], next: "serious"},
-  serious: {type: "note", text: "إن دي مش لعبة، وأنا مش بتاع لعب…", sub: "بس فيه أسئلة جاية مهمة", next: "piece"},
-  piece: {type: "q", text: "إيه أكتر قطعة سوشي بتحبيها؟ 🍣", input: {ph: "اكتبي هنا"}, next: "common"},
-  common: {type: "inter", text: "إيه ده، بينا حاجات مشتركة 😁", next: "travel"},
-  travel: {type: "q", text: "إيه أكتر مكان عايزة تسافري ليه؟", input: {ph: "اكتبي المكان هنا"}, key: "travel", next: "metoo"},
-  metoo: {type: "inter", echo: "travel", text: "إيه ده، وأنا كمان ☺️", next: "ahem"},
-  ahem: {type: "inter", text: "احم احم…", next: "final"},
-  final: {type: "q", text: "مش حابة تديني المروحة بقى؟ ولا تديني رقم بابا أطلبها منه 🙈", sub: "(وعلى فكرة دي مش لعبة 😉)", opts: [
-    {t: "المجهود تحفة.. خد رقم بابا اطلبها منه 📞", input: {ph: "اكتبي رقم بابا هنا", type: "tel"}, go: "bye", full: true},
-    {t: "خضّتني يا حمزة، فيه إيه؟ 😳", go: "scared"},
-    {t: "اديني فرصة أفكر (مش كتير)", go: "bye"},
-    {t: "لا مش حابة، وإحنا صحاب 🤍", go: "bye"}]},
-  scared: {type: "inter", text: "ولا حاجة… بس بجد المرة دي 🙈", next: "final2"},
-  bye: {type: "big", text: "في النهاية، أيًا كان ردك وأيًا كان اختيارك…", sub: "هتفضلي نفس معزتك عندي، وهنفضل أصدقاء، ونطلب سوشي 🤗", area: "لو حابة تكتبي حاجة، اكتبيها هنا", btn: "تمام", next: "end"},
-  think: {type: "big", text: "خدي وقتك براحتك، مفيش أي استعجال 🤍", area: "لو حابة تقوليلي حاجة، اكتبيها هنا", btn: "تمام", next: "end"},
-  end: {type: "big", text: "شكرًا يا {n} 🤍", next: "quote"},
-  quote: {type: "quote", text: "أنا مقتنع بحاجة، فمحتاج أقولها… يمكن أنا مش عادي، فعشان كده قولتلها بالطريقة دي", quote: "When you feel a spark for someone, trying is never a loss. The real loss is choosing not to try."}
-};
-S.final2 = {...S.final, again: true, opts: S.final.opts.filter(o => o.go !== "scared")};
+const S = JSON.parse(JSON.stringify(window.FAN_STEPS));
+const mkFinal2 = () => { S.final2 = {...S.final, again: true, opts: S.final.opts.filter(o => o.go !== "scared")}; };
+mkFinal2();
+function applyConfig(cfg) {
+  if (!cfg) return;
+  const t = cfg.texts || {};
+  for (const id in t) {
+    const s = S[id], o = t[id] || {};
+    if (!s) continue;
+    for (const k of ["text", "sub", "btn", "area", "quote"]) if (typeof o[k] === "string" && o[k].trim()) s[k] = o[k];
+    if (typeof o.ph === "string" && o.ph.trim() && s.input) s.input.ph = o.ph;
+    (o.opts || []).forEach((v, i) => { if (s.opts && s.opts[i] && typeof v === "string" && v.trim()) s.opts[i].t = v; });
+    (o.optPh || []).forEach((v, i) => { if (s.opts && s.opts[i] && s.opts[i].input && typeof v === "string" && v.trim()) s.opts[i].input.ph = v; });
+  }
+  mkFinal2();
+  const th = {...window.FAN_THEME, ...(cfg.theme || {})};
+  if (th.name) N = th.name;
+  const r = document.documentElement.style, hex = v => /^#[0-9a-f]{6}$/i.test(v || "");
+  [["--blue", th.accent], ["--c1", th.card1], ["--c2", th.card2], ["--c3", th.card3], ["--bgtop", th.bgTop], ["--bg", th.bg]].forEach(([k, v]) => { if (hex(v)) r.setProperty(k, v); });
+  const fams = [];
+  [["--fh", th.fontHead], ["--fb", th.fontBody], ["--fq", th.fontQuote]].forEach(([k, v]) => {
+    if (v && /^[A-Za-z0-9 ]{2,40}$/.test(v)) { r.setProperty(k, `"${v}"`); fams.push(v); }
+  });
+  if (fams.length) {
+    const l = document.createElement("link");
+    l.rel = "stylesheet";
+    l.href = "https://fonts.googleapis.com/css2?" + [...new Set(fams)].map(f => "family=" + f.replace(/ /g, "+")).join("&") + "&display=swap";
+    document.head.append(l);
+  }
+}
 const ans = {};
 const LOCK = "fan-game-played";
 let hist = [];
@@ -324,11 +327,11 @@ async function show(id) {
   }
   if (s.type === "big") return bigCard(id, s);
   if (s.type === "quote") {
-    const c = card(`<p class="qa">${s.text}</p><blockquote class="qe" lang="en" dir="ltr">${s.quote}</blockquote>`, "center quote");
+    const c = card(`<p class="qa">${esc(s.text)}</p><blockquote class="qe" lang="en" dir="ltr">${esc(s.quote)}</blockquote>`, "center quote");
     return;
   }
   if (s.type === "note") {
-    const c = card(`${backHtml()}<h2>${fill(s.text)}</h2>${s.sub ? `<p class="sub">${fill(s.sub)}</p>` : ""}${s.btn ? `<button class="go next" type="button" style="margin-top:18px">${s.btn}</button>` : `<button class="go arrow next" type="button" aria-label="التالي">↓</button>`}`, "center");
+    const c = card(`${backHtml()}<h2>${fill(s.text)}</h2>${s.sub ? `<p class="sub">${fill(s.sub)}</p>` : ""}${s.btn ? `<button class="go next" type="button" style="margin-top:18px">${esc(s.btn)}</button>` : `<button class="go arrow next" type="button" aria-label="التالي">↓</button>`}`, "center");
     c.querySelector(".next").onclick = async () => { await vanish(c); show(s.next); };
     wireBack(c);
     return;
@@ -341,9 +344,9 @@ function question(id, s) {
   const only = !s.opts;
   const confirm = only || s.note || opts.some(o => o.input);
   const c = card(`${backHtml()}<span class="no">${ar(s.again ? asked : asked + 1)}</span><h2>${fill(s.text)}</h2>${s.sub ? `<p class="sub">${fill(s.sub)}</p>` : ""}
-<div class="opts">${only ? "" : opts.map((o, i) => `<button class="opt" data-i="${i}" type="button">${o.t}</button>`).join("")}
+<div class="opts">${only ? "" : opts.map((o, i) => `<button class="opt" data-i="${i}" type="button">${esc(o.t)}</button>`).join("")}
 <input class="field" id="inp_${id}" ${only ? "" : "hidden"} autocomplete="off" enterkeyhint="done">
-${s.note ? `<textarea class="field" id="note_${id}" rows="2" placeholder="${s.note}"></textarea>` : ""}
+${s.note ? `<textarea class="field" id="note_${id}" rows="2" placeholder="${esc(s.note)}"></textarea>` : ""}
 ${confirm ? `<button class="go" type="button" disabled>تمام ✓</button>` : ""}</div>`);
   const inp = c.querySelector("input"), go = c.querySelector(".go"), note = c.querySelector("textarea");
   let pick = only ? opts[0] : null;
@@ -398,8 +401,8 @@ async function completeFan() {
 
 function bigCard(id, s) {
   const c = card(`${id === "bye" ? backHtml() : ""}<h2>${fill(s.text)}</h2>${s.sub ? `<p class="sub">${fill(s.sub)}</p>` : ""}
-${s.area ? `<textarea class="field" id="area_${id}" rows="4" placeholder="${s.area}"></textarea>` : ""}
-${s.btn ? `<button class="go" type="button">${s.btn}</button>` : ""}`, "center");
+${s.area ? `<textarea class="field" id="area_${id}" rows="4" placeholder="${esc(s.area)}"></textarea>` : ""}
+${s.btn ? `<button class="go" type="button">${esc(s.btn)}</button>` : ""}`, "center");
   wireBack(c);
   if (id === "end") {
     finished = true;
@@ -520,6 +523,7 @@ async function serverLocked() {
     const r = await fetch(CONFIG.sheetUrl + "?action=status&t=" + Date.now(), {signal: ctl.signal});
     clearTimeout(t);
     const j = await r.json();
+    try { applyConfig(j.config); } catch (e) {}
     return !!j.locked;
   } catch (e) { return null; }
 }
@@ -537,7 +541,9 @@ async function start() {
 function played() {
   $("app").style.opacity = 0;
   $("intro").style.display = "none";
-  $("endBox").innerHTML = `<h2>اللعبة دي اتلعبت خلاص 🤍</h2><p>ومعزتك عندي زي ما هي</p>`;
+  $("endBox").innerHTML = `<h2></h2><p></p>`;
+  $("endBox").querySelector("h2").textContent = S.played.text;
+  $("endBox").querySelector("p").textContent = S.played.sub || "";
   $("endPage").classList.add("on");
 }
 async function restart() {

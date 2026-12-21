@@ -205,7 +205,8 @@ background:conic-gradient(from ${-d / 2}deg at 50% 100%,#060607,#26262b ${d * .3
 const big = makeFan($("bigFan"), 24);
 const top = makeFan($("topFan"), 24);
 top.set(1);
-const BLADES_PER_Q = 3;
+let BLADES_PER_Q = 3;
+let START = "rules";
 let herName = "";
 const nm = () => esc(herName || N);
 const fill = t => esc(t || "").replaceAll("{n}", nm());
@@ -214,8 +215,28 @@ const fill = t => esc(t || "").replaceAll("{n}", nm());
 const S = JSON.parse(JSON.stringify(window.FAN_STEPS));
 const mkFinal2 = () => { S.final2 = {...S.final, again: true, opts: S.final.opts.filter(o => o.go !== "scared")}; };
 mkFinal2();
+function customStep(c) {
+  const base = {text: String(c.text || ""), sub: c.sub ? String(c.sub) : undefined};
+  if (c.kind === "inter") return {type: "inter", ...base};
+  if (c.kind === "note") return {type: "note", ...base, btn: c.btn ? String(c.btn) : undefined};
+  const opts = (c.opts || []).map(String).filter(t => t.trim());
+  if (c.kind === "qchoice" && opts.length) return {type: "q", ...base, opts: opts.map(t => ({t}))};
+  return {type: "q", ...base, input: {ph: String(c.ph || "اكتبي هنا")}};
+}
+function buildFlow(cfg) {
+  const custom = (cfg && cfg.custom) || {};
+  for (const id in custom) if (/^c_[a-z0-9]+$/.test(id)) S[id] = customStep(custom[id]);
+  let flow = (cfg && Array.isArray(cfg.flow)) ? cfg.flow : window.FAN_FLOW;
+  flow = flow.filter(id => S[id] && !window.FAN_TAIL.includes(id));
+  flow.forEach((id, i) => { S[id].next = flow[i + 1] || "final"; });
+  START = flow[0] || "final";
+  const qs = flow.filter(id => S[id].type === "q").length + 1;
+  BLADES_PER_Q = Math.max(1, Math.floor(24 / qs));
+}
+buildFlow(null);
 function applyConfig(cfg) {
   if (!cfg) return;
+  buildFlow(cfg);
   const t = cfg.texts || {};
   for (const id in t) {
     const s = S[id], o = t[id] || {};
@@ -319,6 +340,7 @@ async function show(id) {
   const s = S[id];
   layoutBacks(qsLeft(nextOf(s) || ""));
   if (s.type === "inter") {
+    if (s.echo && !ans[s.echo]) return show(s.next);
     if (s.echo) {
       const c = card(`<h2></h2><p class="sub" style="opacity:0;transition:opacity .6s">${fill(s.text)}</p>`, "center");
       c.querySelector("h2").textContent = ans[s.echo] || "";
@@ -504,7 +526,7 @@ async function intro() {
   // ٥- الأعواد تتحول لكروت
   const pv = f.querySelector(".rivet").getBoundingClientRect();
   $("top").classList.add("on");
-  show("rules");
+  show(START);
   morphIn(pv.left + pv.width / 2, pv.top + pv.height / 2);
   f.style.transition = `opacity ${D(450)}ms ease, transform ${D(700)}ms ease`;
   f.style.opacity = 0;

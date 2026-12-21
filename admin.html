@@ -78,7 +78,7 @@ summary{cursor:pointer;color:var(--soft)}
   <div id="app" hidden>
     <nav class="tabs" role="tablist">
       <button type="button" role="tab" data-tab="answers" aria-selected="true">الإجابات</button>
-      <button type="button" role="tab" data-tab="texts" aria-selected="false">الكروت والأسئلة</button>
+      <button type="button" role="tab" data-tab="texts" aria-selected="false">اسم اللعبة والكروت</button>
       <button type="button" role="tab" data-tab="look" aria-selected="false">الخطوط والألوان</button>
     </nav>
 
@@ -112,17 +112,15 @@ summary{cursor:pointer;color:var(--soft)}
 
     <!-- ========== النصوص ========== -->
     <section id="tab-texts" hidden style="display:grid;gap:12px">
-      <p class="muted">عدّل أي نص ودوس "حفظ". اكتب <b>{n}</b> مكان اسمها اللي هي بتكتبه. الخانة اللي بتتغير بيبقى لونها أصفر.</p>
+      <p class="muted">عدّل أي نص، ضيف أو امسح كروت، أو غيّر ترتيبهم بالأسهم، وبعدين دوس "حفظ". اكتب <b>{n}</b> مكان اسمها اللي هي بتكتبه. الخانة اللي اتغيرت بيبقى إطارها أصفر.</p>
       <div id="texts" style="display:grid;gap:12px"></div>
     </section>
 
     <!-- ========== الشكل ========== -->
     <section id="tab-look" hidden style="display:grid;gap:12px">
       <div class="box">
-        <h2>الأسماء</h2>
+        <h2>الاسم</h2>
         <div class="field"><label for="th-name">الاسم اللي بيظهر لو هي ماكتبتش اسمها</label><input id="th-name" data-th="name"></div>
-        <div class="field"><label for="th-title">اسم اللعبة (بيظهر في أول الموقع)</label><input id="th-title" dir="ltr"></div>
-        <div class="field"><label for="th-tagline">السطر اللي تحته</label><input id="th-tagline" dir="ltr"></div>
       </div>
       <div class="box">
         <h2>الخطوط</h2>
@@ -247,58 +245,192 @@ function renderAnswers(data) {
 function flash(t, bad) { const m = $("ansMsg"); m.className = bad ? "err" : "ok"; m.textContent = t; setTimeout(() => { if (m.textContent === t) m.textContent = ""; }, 4000); }
 
 /* ---------- texts editor ---------- */
+const FLOW0 = window.FAN_FLOW || [], TAIL = window.FAN_TAIL || [], CNAMES = window.FAN_NAMES || {};
+const CKINDS = {inter: "كارت بيظهر ويختفي", note: "كارت بزرار", qtext: "سؤال كتابة", qchoice: "سؤال اختيارات"};
+const curFlow = () => (draft.flow || FLOW0).slice();
+function setFlow(f) {
+  if (JSON.stringify(f) === JSON.stringify(FLOW0)) delete draft.flow; else draft.flow = f;
+  dirty();
+  renderTexts();
+}
+const defOf = (id, k, i) => i == null ? (k === "ph" ? (STEPS[id].input || {}).ph : STEPS[id][k]) || "" : (k === "opts" ? STEPS[id].opts[i].t : (STEPS[id].opts[i].input || {}).ph) || "";
 const val = (id, k, i) => {
   const t = draft.texts[id] || {};
-  if (i == null) return t[k] != null ? t[k] : (k === "ph" ? (STEPS[id].input || {}).ph : STEPS[id][k]) || "";
+  if (i == null) return t[k] != null ? t[k] : defOf(id, k);
   const arr = t[k] || [];
-  if (arr[i] != null) return arr[i];
-  const o = STEPS[id].opts[i];
-  return (k === "opts" ? o.t : (o.input || {}).ph) || "";
+  return arr[i] != null ? arr[i] : defOf(id, k, i);
 };
 function setVal(id, k, i, v) {
   const t = draft.texts[id] = draft.texts[id] || {};
-  const def = i == null ? (k === "ph" ? (STEPS[id].input || {}).ph : STEPS[id][k]) || "" : (k === "opts" ? STEPS[id].opts[i].t : (STEPS[id].opts[i].input || {}).ph) || "";
+  const def = defOf(id, k, i);
   if (i == null) { if (v === def) delete t[k]; else t[k] = v; }
   else { t[k] = t[k] || []; t[k][i] = v === def ? null : v; if (t[k].every(x => x == null)) delete t[k]; }
   if (!Object.keys(t).length) delete draft.texts[id];
   dirty();
 }
-function field(label, id, k, i, long) {
+function input(label, value, onInput, long, ltr) {
   const w = el("div", "field");
-  const fid = `f-${id}-${k}-${i == null ? "" : i}`;
+  const fid = "f" + Math.random().toString(36).slice(2, 9);
   const lab = el("label", "", label);
   lab.htmlFor = fid;
   const inp = el(long ? "textarea" : "input");
   inp.id = fid;
   if (long) inp.rows = 2;
-  inp.value = val(id, k, i);
-  const mark = () => inp.classList.toggle("changed", inp.value !== (i == null ? (k === "ph" ? (STEPS[id].input || {}).ph : STEPS[id][k]) || "" : (k === "opts" ? STEPS[id].opts[i].t : (STEPS[id].opts[i].input || {}).ph) || ""));
-  mark();
-  inp.oninput = () => { setVal(id, k, i, inp.value); mark(); };
+  if (ltr) inp.dir = "ltr";
+  inp.value = value || "";
+  inp.oninput = () => onInput(inp.value, inp);
   w.append(lab, inp);
   return w;
+}
+function field(label, id, k, i, long, ltr) {
+  const w = input(label, val(id, k, i), (v, inp) => { setVal(id, k, i, v); inp.classList.toggle("changed", v !== defOf(id, k, i)); }, long, ltr);
+  const inp = w.querySelector("input,textarea");
+  inp.classList.toggle("changed", inp.value !== defOf(id, k, i));
+  return w;
+}
+function builtinFields(box, id) {
+  const s = STEPS[id];
+  if (s.echo) box.append(el("p", "muted", "الكارت ده بيعرض المكان اللي هي كتبته في سؤال السفر، وتحته الجملة دي:"));
+  box.append(field(s.type === "quote" ? "الجملة العربي" : "النص الأساسي", id, "text", null, true));
+  if (s.sub != null) box.append(field("السطر اللي تحته", id, "sub", null, true));
+  if (s.quote != null) box.append(field("الجملة الإنجليزي", id, "quote", null, true, true));
+  if (s.input) box.append(field("الكلام الباهت جوه خانة الكتابة", id, "ph"));
+  (s.opts || []).forEach((o, i) => {
+    box.append(field(`اختيار ${(i + 1).toLocaleString("ar-EG")}`, id, "opts", i));
+    if (o.input) box.append(field(`الكلام الباهت في خانة الاختيار ${(i + 1).toLocaleString("ar-EG")}`, id, "optPh", i));
+  });
+  if (s.area != null) box.append(field("الكلام الباهت في خانة الرسالة", id, "area"));
+  if (s.btn != null) box.append(field("كلام الزرار", id, "btn"));
+}
+function customFields(box, id) {
+  const c = draft.custom[id];
+  const set = (k, v) => { c[k] = v; dirty(); };
+  box.append(input("النص الأساسي", c.text, v => set("text", v), true));
+  box.append(input("السطر اللي تحته (اختياري)", c.sub, v => set("sub", v), true));
+  if (c.kind === "note") box.append(input("كلام الزرار (لو فاضي هيبقى سهم ↓)", c.btn, v => set("btn", v)));
+  if (c.kind === "qtext") box.append(input("الكلام الباهت جوه خانة الكتابة", c.ph, v => set("ph", v)));
+  if (c.kind === "qchoice") {
+    c.opts = c.opts && c.opts.length ? c.opts : ["", ""];
+    c.opts.forEach((o, i) => {
+      const w = input(`اختيار ${(i + 1).toLocaleString("ar-EG")}`, o, v => { c.opts[i] = v; dirty(); });
+      if (c.opts.length > 1) {
+        const rm = el("button", "ghost", "شيل الاختيار ده");
+        rm.type = "button";
+        rm.onclick = () => { c.opts.splice(i, 1); dirty(); renderTexts(); };
+        w.append(rm);
+      }
+      box.append(w);
+    });
+    if (c.opts.length < 5) {
+      const add = el("button", "ghost", "+ اختيار كمان");
+      add.type = "button";
+      add.style.marginTop = "10px";
+      add.onclick = () => { c.opts.push(""); dirty(); renderTexts(); };
+      box.append(add);
+    }
+  }
+}
+function addChooser(afterIndex) {
+  const row = el("div", "row");
+  row.style.marginTop = "10px";
+  row.append(el("span", "muted", "نوع الكارت الجديد:"));
+  Object.entries(CKINDS).forEach(([k, name]) => {
+    const b = el("button", "", name);
+    b.type = "button";
+    b.onclick = () => {
+      const id = "c_" + Date.now().toString(36);
+      draft.custom = draft.custom || {};
+      draft.custom[id] = {kind: k, text: "", sub: ""};
+      const f = curFlow();
+      f.splice(afterIndex + 1, 0, id);
+      setFlow(f);
+      setTimeout(() => document.getElementById("card-" + id)?.scrollIntoView({behavior: "smooth", block: "center"}), 50);
+    };
+    row.append(b);
+  });
+  const x = el("button", "ghost", "إلغاء");
+  x.type = "button";
+  x.onclick = () => row.remove();
+  row.append(x);
+  return row;
 }
 function renderTexts() {
   const wrap = $("texts");
   wrap.replaceChildren();
-  ORDER.forEach(([id, name]) => {
-    const s = STEPS[id];
-    if (!s) return;
+
+  const brand = el("section", "box");
+  brand.append(el("h2", "", "اسم اللعبة"), el("p", "muted", "أول حاجة بتظهر فوق المروحة"));
+  brand.append(input("الاسم", thv("title"), v => setTheme("title", v), false, true));
+  brand.append(input("السطر اللي تحته (مايل ورفيع)", thv("tagline"), v => setTheme("tagline", v), false, true));
+  wrap.append(brand);
+
+  wrap.append(el("h2", "", "الكروت بالترتيب"));
+  const flow = curFlow();
+  const topAdd = el("button", "", "+ كارت في الأول");
+  topAdd.type = "button";
+  topAdd.onclick = () => topAdd.replaceWith(addChooser(-1));
+  wrap.append(topAdd);
+
+  flow.forEach((id, idx) => {
+    const isC = id.startsWith("c_");
+    if (isC && !(draft.custom || {})[id]) return;
+    if (!isC && !STEPS[id]) return;
+    const box = el("section", "box");
+    box.id = "card-" + id;
+    const head = el("div", "row between");
+    const t = el("div", "row");
+    t.append(el("span", "pill off", (idx + 1).toLocaleString("ar-EG")), el("h3", "", isC ? "كارت جديد" : CNAMES[id] || id),
+      el("span", "kind", isC ? CKINDS[draft.custom[id].kind] : (KINDS[STEPS[id].type] || "")));
+    const ctl = el("div", "row");
+    const mk = (txt, label, fn, dis) => { const b = el("button", "ghost", txt); b.type = "button"; b.setAttribute("aria-label", label); b.disabled = !!dis; b.onclick = fn; ctl.append(b); return b; };
+    mk("↑", "طلّعه فوق", () => { const f = curFlow(); [f[idx - 1], f[idx]] = [f[idx], f[idx - 1]]; setFlow(f); }, idx === 0);
+    mk("↓", "نزّله تحت", () => { const f = curFlow(); [f[idx + 1], f[idx]] = [f[idx], f[idx + 1]]; setFlow(f); }, idx === flow.length - 1);
+    mk("＋", "ضيف كارت بعده", () => box.append(addChooser(idx)));
+    const conf = el("div", "row confirm");
+    const yes = el("button", "danger", "أيوه، امسحه"), no = el("button", "ghost", "لأ");
+    yes.type = no.type = "button";
+    conf.append(el("span", "", "الكارت ده هيتشال من اللعبة. متأكد؟"), yes, no);
+    mk("🗑", "امسح الكارت", () => conf.classList.add("on"));
+    no.onclick = () => conf.classList.remove("on");
+    yes.onclick = () => {
+      const f = curFlow().filter(x => x !== id);
+      if (isC) { delete draft.custom[id]; if (!Object.keys(draft.custom).length) delete draft.custom; }
+      setFlow(f);
+    };
+    head.append(t, ctl);
+    box.append(head, conf);
+    if (isC) customFields(box, id); else builtinFields(box, id);
+    wrap.append(box);
+  });
+
+  const endAdd = el("button", "", "+ كارت في الآخر");
+  endAdd.type = "button";
+  endAdd.onclick = () => endAdd.replaceWith(addChooser(flow.length - 1));
+  wrap.append(endAdd);
+
+  const removed = FLOW0.filter(id => !flow.includes(id));
+  if (removed.length) {
+    const box = el("section", "box");
+    box.append(el("h3", "", "كروت اتشالت"), el("p", "muted", "تقدر ترجّع أي واحد منهم، وهيرجع في آخر الكروت."));
+    removed.forEach(id => {
+      const r = el("div", "row between");
+      r.style.marginTop = "8px";
+      const b = el("button", "ghost", "رجّعه");
+      b.type = "button";
+      b.onclick = () => setFlow([...curFlow(), id]);
+      r.append(el("span", "", CNAMES[id] || id), b);
+      box.append(r);
+    });
+    wrap.append(box);
+  }
+
+  wrap.append(el("h2", "", "الجزء الأخير"), el("p", "muted", "الكروت دي ثابتة في آخر اللعبة لأن السؤال الأخير بيتفرع منها، فتقدر تعدّل كلامها بس."));
+  TAIL.forEach(id => {
     const box = el("section", "box");
     const head = el("div", "row between");
-    head.append(el("h3", "", name), el("span", "kind", KINDS[s.type] || s.type));
+    head.append(el("h3", "", CNAMES[id] || id), el("span", "kind", KINDS[STEPS[id].type] || ""));
     box.append(head);
-    if (s.echo) box.append(el("p", "muted", "الكارت ده بيعرض المكان اللي هي كتبته، وتحته الجملة دي:"));
-    box.append(field(s.type === "quote" ? "الجملة العربي" : "النص الأساسي", id, "text", null, true));
-    if (s.sub != null) box.append(field("السطر اللي تحته", id, "sub", null, true));
-    if (s.quote != null) box.append(field("الجملة الإنجليزي", id, "quote", null, true));
-    if (s.input) box.append(field("الكلام الباهت جوه خانة الكتابة", id, "ph"));
-    (s.opts || []).forEach((o, i) => {
-      box.append(field(`اختيار ${(i + 1).toLocaleString("ar-EG")}`, id, "opts", i));
-      if (o.input) box.append(field(`الكلام الباهت في خانة الاختيار ${(i + 1).toLocaleString("ar-EG")}`, id, "optPh", i));
-    });
-    if (s.area != null) box.append(field("الكلام الباهت في خانة الرسالة", id, "area"));
-    if (s.btn != null) box.append(field("كلام الزرار", id, "btn"));
+    builtinFields(box, id);
     wrap.append(box);
   });
 }
@@ -318,7 +450,6 @@ function setTheme(k, v) { if (v === THEME[k]) delete draft.theme[k]; else draft.
 function renderLook() {
   $("th-name").value = thv("name") || "";
   $("th-name").oninput = e => setTheme("name", e.target.value);
-  ["title", "tagline"].forEach(k => { $("th-" + k).value = thv(k) || ""; $("th-" + k).oninput = e => setTheme(k, e.target.value); });
   [["fontHead", AR_FONTS], ["fontBody", AR_FONTS], ["fontQuote", EN_FONTS]].forEach(([k, list]) => {
     const s = $("th-" + k);
     s.replaceChildren(...list.map(f => { const o = el("option", "", f); o.value = f; o.style.fontFamily = `"${f}"`; return o; }));
@@ -412,6 +543,8 @@ async function load() {
     $("app").hidden = false;
     const cfg = data.config || {};
     saved = {texts: cfg.texts || {}, theme: cfg.theme || {}};
+    if (cfg.flow) saved.flow = cfg.flow;
+    if (cfg.custom) saved.custom = cfg.custom;
     draft = clone(saved);
     renderTexts();
     renderLook();

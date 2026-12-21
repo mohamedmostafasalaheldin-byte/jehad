@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>المروحة</title>
+<meta name="claude:search" content="A dark, mobile-first interactive page in Arabic where a black bamboo hand fan with a blue peony panel opens, waves once and turns into an arc of question cards. Each answered card flies up and becomes a slat of a smaller fan that builds like a progress bar. It resembles a card carousel or a personal quiz.">
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=El+Messiri:wght@500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#050607;--ink:#eef7fb;--blue:#2aa3dc;--deep:#0a3552;--soft:#bfe9fb}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 70% at 50% 0%,#0d2636 0%,#06090c 55%,var(--bg) 100%) fixed;color:var(--ink);font:17px/1.6 "Tajawal",system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:"El Messiri","Tajawal",serif;margin:0;line-height:1.35;font-weight:700}
+button,input,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+/* ---------- fan ---------- */
+.fan{position:relative;width:calc(var(--R)*2);height:var(--R);transform-origin:50% 100%}
+.blades{position:absolute;inset:0}
+.blade{position:absolute;inset:0;transform-origin:50% 100%;transform:rotate(var(--a,0deg));transition:transform .95s cubic-bezier(.22,.9,.25,1),opacity .5s ease}
+.blade .paint,.blade .shade{position:absolute;inset:0;transform-origin:50% 100%}
+.blade .paint{background-size:100% 100%;background-repeat:no-repeat}
+.rivet{position:absolute;left:50%;bottom:0;width:calc(var(--R)*.1);aspect-ratio:1;border-radius:50%;transform:translate(-50%,45%);background:radial-gradient(circle at 35% 35%,#f4f6f8,#8d939a 45%,#2a2d31 75%);box-shadow:0 0 0 2px #0b0b0c,0 2px 6px rgba(0,0,0,.6);z-index:60}
+.tassel{position:absolute;left:50%;top:100%;width:calc(var(--R)*.9);transform:translate(-88%,-6%) rotate(var(--tr,0deg));transform-origin:88% 6%;transition:transform .9s cubic-bezier(.3,1.25,.5,1);z-index:-1;pointer-events:none}
+.tassel svg{display:block;width:100%;height:auto;transform-origin:88% 0;animation:sway 3.2s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(6deg)}}
+
+/* intro layer */
+#intro{position:fixed;inset:0;display:grid;place-items:center;z-index:30;pointer-events:none}
+#intro .fan{--R:min(44vw,230px);transition:transform .8s cubic-bezier(.4,0,.2,1),opacity .7s ease}
+
+/* top progress fan */
+#top{display:flex;justify-content:center;padding:calc(18px + env(safe-area-inset-top)) 0 0;height:calc(110px + env(safe-area-inset-top));opacity:0;transition:opacity .8s ease}
+#top.on{opacity:1}
+#top .fan{--R:70px}
+#top .blade{opacity:.1}
+#top .blade.got{opacity:1}
+#top .tassel{width:52px}
+</style>
+
+<div id="app" style="height:100svh;display:grid;grid-template-rows:auto minmax(0,1fr)">
+  <div id="top"><div class="fan" id="topFan"></div></div>
+
+<style>
+/* ---------- cards ---------- */
+.stage{overflow:hidden;display:grid;place-items:center;padding:10px 0 calc(24px + env(safe-area-inset-bottom))}
+.deck{position:relative;width:min(66vw,300px);height:min(56svh,430px);margin-top:4svh}
+.back,.front{position:absolute;inset:0;border-radius:26px;transform-origin:50% 150%}
+.back{
+  background:linear-gradient(180deg,rgba(42,163,220,.18),transparent 45%),repeating-linear-gradient(90deg,#1a1a1f 0 11px,#25252b 11px 12px,#131317 12px 23px);
+  border:1px solid rgba(120,205,245,.4);box-shadow:0 24px 50px -18px rgba(0,0,0,.8);
+  transform:rotate(calc(var(--p)*14deg));
+  opacity:calc(1 - var(--ap)*.22);filter:brightness(calc(1 - var(--ap)*.18));z-index:calc(5 - var(--ap));transition:transform .7s cubic-bezier(.22,.9,.25,1),opacity .6s ease}
+.back::after{content:"";position:absolute;inset:14px;border-radius:18px;border:1px dashed rgba(255,255,255,.14);background:var(--flower) center/58% no-repeat}
+.back.out{opacity:0;transform:rotate(0deg) translateY(40px) scale(.85)}
+
+.front{z-index:10;padding:22px 20px 18px;display:flex;flex-direction:column;gap:12px;overflow:hidden auto;overscroll-behavior:contain;
+  background:linear-gradient(165deg,#2c9fd5 0%,#136597 45%,#0a3552 100%);border:1px solid rgba(255,255,255,.2);
+  box-shadow:0 34px 70px -24px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.25)}
+.front::before{content:"";position:absolute;width:62%;aspect-ratio:1;top:-8%;left:-14%;background:var(--flower) center/contain no-repeat;opacity:.28;pointer-events:none}
+.front > *{position:relative}
+.front.center{justify-content:center;text-align:center}
+.front .no{align-self:flex-start;font-size:14px;font-weight:700;padding:3px 12px;border-radius:99px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.2)}
+.front h2{font-size:clamp(22px,6.4vw,27px)}
+.front.center h2{font-size:clamp(28px,8vw,36px)}
+.front.center .sub{font-size:18px;color:#e3f5fd;margin-top:0}
+.front .sub{margin:-6px 0 0;color:var(--soft);font-size:16px}
+.opts{display:grid;gap:10px;margin-top:auto}
+.opt,.go{min-height:50px;padding:10px 16px;border-radius:16px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);text-align:start;font-weight:500;cursor:pointer;transition:background .2s,transform .15s,color .2s}
+.opt:active{transform:scale(.98)}
+.opt.sel{background:#fff;color:#0b4467}
+@media (hover:hover){.opt:hover{background:rgba(255,255,255,.22)}}
+.go{background:#fff;color:#0b4467;text-align:center;font-weight:700;border-color:#fff}
+.go:disabled{opacity:.45}
+.field{width:100%;font-size:16px;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.22);outline:none;resize:vertical}
+.field::placeholder{color:rgba(230,245,252,.6)}
+.field:focus,.opt:focus-visible,.go:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.label{font-size:14px;color:var(--soft)}
+.ans{margin-top:auto;padding:14px 16px;border-radius:16px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.2);animation:pop .4s ease}
+.ans small{display:block;color:var(--soft);font-size:13px}
+.ans b{font-size:18px}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.enter{animation:enter .7s cubic-bezier(.22,.9,.25,1) both}
+@keyframes enter{from{opacity:0;transform:rotate(13deg)}to{opacity:1;transform:none}}
+.opt,.go{min-height:46px}
+.front .back-btn{position:absolute;top:14px;left:14px;min-height:34px;padding:4px 12px;border-radius:99px;font-size:14px;font-weight:700;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.25);cursor:pointer;z-index:2}
+.front.center .back-btn{position:absolute}
+.front.quote{justify-content:center;gap:26px;background:linear-gradient(170deg,#0d1f2b,#071119 70%,#050a0f);border-color:rgba(120,205,245,.35)}
+.front.quote::before{opacity:.12}
+.qa{margin:0;font-size:15px;line-height:1.8;color:#9fc3d4;animation:pop .9s ease both}
+.qe{margin:0;font:italic 500 clamp(25px,7vw,31px)/1.3 "Cormorant Garamond",Georgia,serif;color:#fff;text-align:center;animation:pop 1.2s ease 1.6s both}
+.qe::before{content:"“";display:block;font-size:60px;line-height:.6;color:var(--blue);margin-bottom:6px}
+.arrow{align-self:center;width:56px;height:56px;border-radius:50%;font-size:24px;padding:0;margin-top:18px;animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(6px)}}
+</style>
+
+  <main class="stage" id="stage"><div class="deck" id="deck"></div></main>
+</div>
+
+<div id="intro"><div class="fan" id="bigFan"></div></div>
+
+<style>
+#endPage{position:fixed;inset:0;z-index:50;background:#030304;display:grid;place-items:center;padding:24px;opacity:0;pointer-events:none;transition:opacity 1.2s ease}
+#endPage.on{opacity:1;pointer-events:auto}
+#endPage .box{width:min(100%,420px);display:grid;gap:16px;text-align:center}
+#endPage h2{font-size:clamp(26px,7vw,34px)}
+#endPage p{margin:0;color:#c9d6dc;font-size:19px;line-height:1.8}
+</style>
+<section id="endPage" aria-live="polite"><div class="box" id="endBox"></div></section>
+
+<script>
+{
+/* ======================= الإعدادات ======================= */
+const CONFIG = {
+  name: "جهاد",
+  // رابط Google Apps Script: بيتحط في ملف config.js
+  sheetUrl: (window.FAN_CONFIG && window.FAN_CONFIG.sheetUrl) || "",
+  web3formsKey: ""
+};
+/* ========================================================= */
+
+const N = CONFIG.name;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const sleep = ms => new Promise(r => setTimeout(r, reduce ? Math.min(ms, 150) : ms));
+const $ = id => document.getElementById(id);
+const ar = n => n.toLocaleString("ar-EG");
+
+/* ---------- artwork ---------- */
+const P = (a, r) => [100 + r * Math.sin(a * Math.PI / 180), 100 - r * Math.cos(a * Math.PI / 180)].map(v => v.toFixed(2));
+function peony(cx, cy, s) {
+  const layer = (n, off, rx, ry, fill, rot) => Array.from({length: n}, (_, k) =>
+    `<ellipse cx="${cx}" cy="${cy - off}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="#d6f5ff" stroke-width="${(s * .018).toFixed(2)}" transform="rotate(${rot + k * 360 / n} ${cx} ${cy})"/>`).join("");
+  return layer(9, s * .46, s * .32, s * .44, "#2f9fd6", 0) + layer(8, s * .3, s * .26, s * .34, "#5cc3ee", 20)
+    + layer(6, s * .16, s * .2, s * .24, "#93dcf8", 8) + `<circle cx="${cx}" cy="${cy}" r="${s * .13}" fill="#e6faff"/>`;
+}
+const leaf = (x, y, r, a) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .42}" fill="#17628f" stroke="#a7e6ff" stroke-width=".3" transform="rotate(${a} ${x} ${y})"/>`;
+const dots = pts => pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#bdefff"/>`).join("");
+
+const [ax, ay] = P(-46, 100), [bx, by] = P(4, 100), [sx, sy] = P(-80, 92), [ex, ey] = P(80, 92);
+const fanArt = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100" preserveAspectRatio="none">
+<defs><radialGradient id="g" cx="100" cy="100" r="100" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#062236"/><stop offset=".45" stop-color="#0e5a86"/><stop offset="1" stop-color="#2aa6de"/></radialGradient>
+<clipPath id="c"><path d="M100 100L${ax} ${ay}A100 100 0 0 1 ${bx} ${by}Z"/></clipPath></defs>
+<path d="M100 100L${ax} ${ay}A100 100 0 0 1 ${bx} ${by}Z" fill="url(#g)"/>
+<g clip-path="url(#c)" fill="none" stroke="#a7e6ff" stroke-width=".45" opacity=".9">
+<path d="M48 62C58 54 62 44 70 36S86 22 96 14"/><path d="M60 72C70 66 82 64 92 56"/><path d="M40 48C48 46 54 42 58 36"/>
+</g>
+<g clip-path="url(#c)">${leaf(52, 58, 5, -30)}${leaf(80, 30, 4.5, -50)}${leaf(88, 24, 3.5, 30)}${leaf(84, 62, 4.5, 10)}${leaf(46, 46, 3.5, -70)}
+${dots([[56, 34, .9], [60, 30, .7], [74, 22, .8], [92, 34, .7], [44, 56, .8], [96, 48, .6], [64, 66, .8]])}
+${peony(67, 44, 19)}${peony(93, 60, 11)}
+<path d="M93 12c-3-4-7-3-6 1c-3 1-2 5 2 3c0 3 4 3 4-1c4 0 5-4 0-3z" fill="#e4f8ff" opacity=".95"/></g>
+<path d="M${sx} ${sy}A92 92 0 0 1 ${ex} ${ey}" fill="none" stroke="#9a9aa2" stroke-width=".55" stroke-dasharray="2.2 1.6" opacity=".75"/>
+</svg>`;
+const flowerArt = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60">${leaf(14, 40, 9, -30)}${leaf(46, 18, 8, -40)}${leaf(44, 44, 7, 30)}${peony(30, 30, 24)}</svg>`;
+const uri = s => `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
+document.documentElement.style.setProperty("--flower", uri(flowerArt));
+
+const tasselSvg = () => {
+  let strands = "";
+  for (let i = 0; i < 34; i++) {
+    const t = i / 33, x2 = 8 + t * 40 + Math.sin(i * 7) * 2, y2 = 108 + Math.sin(i * 3.1) * 5;
+    strands += `<path d="M${50 + t * 8} 50Q${40 + t * 14} 80 ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="${i % 3 ? "#1a1a1d" : "#2c2c31"}" stroke-width="1.3" fill="none"/>`;
+  }
+  return `<svg viewBox="0 0 100 115" xmlns="http://www.w3.org/2000/svg"><path d="M88 0C84 12 74 20 64 30" stroke="#1d1d20" stroke-width="1.6" fill="none"/>
+<circle cx="63" cy="31" r="3.4" fill="#5a2f22"/><path d="M58 37l9-2l-3 9l-12 6z" fill="#d6a63c" stroke="#8a6418" stroke-width=".6"/>${strands}</svg>`;
+};
+
+/* ---------- fan builder ---------- */
+function makeFan(el, n, spread = 162) {
+  const step = spread / (n - 1), d = step * 1.22, h = d / 2 * Math.PI / 180;
+  const x1 = 50 - 50 * Math.sin(h), x2 = 50 + 50 * Math.sin(h), y = 100 - 100 * Math.cos(h);
+  const art = `url('data:image/svg+xml,${encodeURIComponent(fanArt)}')`;
+  const finals = Array.from({length: n}, (_, i) => -spread / 2 + i * step);
+  el.innerHTML = `<div class="blades">${finals.map((f, i) => `<div class="blade" style="z-index:${i};clip-path:polygon(50% 100%,${x1}% ${y}%,${x2}% ${y}%);
+background:conic-gradient(from ${-d / 2}deg at 50% 100%,#060607,#26262b ${d * .3}deg,#303036 ${d * .5}deg,#17171a ${d * .82}deg,#050506 ${d}deg)">
+<div class="paint" style="background-image:${art};transform:rotate(${-f}deg)"></div>
+<div class="shade" style="background:conic-gradient(from ${-d / 2}deg at 50% 100%,rgba(0,0,0,.6),rgba(255,255,255,.05) ${d * .4}deg,rgba(0,0,0,0) ${d * .6}deg,rgba(0,0,0,.7) ${d}deg)"></div></div>`).join("")}</div>
+<div class="rivet"></div><div class="tassel">${tasselSvg()}</div>`;
+  const blades = [...el.querySelectorAll(".blade")];
+  return {
+    el, blades, finals,
+    set(f, stagger = 0) { blades.forEach((b, i) => { b.style.transitionDelay = `${stagger * i}ms`; b.style.setProperty("--a", `${finals[i] * f}deg`); }); },
+    each(fn, dur, ease) { blades.forEach((b, i) => { b.style.transitionDelay = "0ms"; b.style.transitionDuration = dur + "ms"; if (ease) b.style.transitionTimingFunction = ease; b.style.setProperty("--a", `${fn(finals[i], i)}deg`); }); },
+    got: 0,
+    add(k) { for (let j = 0; j < k && this.got < n; j++, this.got++) { const b = blades[this.got]; b.style.transitionDelay = `${j * 120}ms`; b.classList.add("got"); } },
+    setGot(k) { this.got = Math.min(k, n); blades.forEach((b, i) => { b.style.transitionDelay = "0ms"; b.classList.toggle("got", i < this.got); }); },
+    reset() { this.got = 0; blades.forEach(b => b.classList.remove("got")); }
+  };
+}
+
+const big = makeFan($("bigFan"), 24);
+const top = makeFan($("topFan"), 24);
+top.set(1);
+const BLADES_PER_Q = 3;
+let herName = "";
+const nm = () => esc(herName || N);
+const fill = t => (t || "").replaceAll("{n}", nm());
+
+/* ---------- flow ---------- */
+const S = {
+  rules: {type: "note", text: "قبل ما نبدأ ⚠️", sub: "اللعبة دي بتتلعب مرة واحدة بس، ومش هتفتح تاني… فركّزي في اختياراتك 🧐", btn: "يلا نبدأ 🎮", next: "name"},
+  name: {type: "q", text: "قبل ما نبدأ اللعبة… اسمك إيه؟ 😄", input: {ph: "اكتبي اسمك هنا"}, isName: true, next: "hello"},
+  hello: {type: "inter", text: "أهلاً يا {n} 👋", sub: "يلا نلعب لعبة صغيرة… كام سؤال، ووعد مش هطوّل 😄", next: "w1"},
+  w1: {type: "q", text: "إيه أكتر حاجة بتحبيها في شغلك؟", input: {ph: "اكتبي هنا"}, next: "w2"},
+  w2: {type: "q", text: "إيه أكتر حاجة بتحبيها في يوم الشغل؟", input: {ph: "اكتبي هنا"}, next: "w3"},
+  w3: {type: "q", text: "مين أقرب حد ليكي في الشغل؟", opts: [{t: "هكتب اسمه ✍️", input: {ph: "اكتبي الاسم هنا"}}, {t: "أتمنى أكون أنا 🙈"}], next: "knew"},
+  knew: {type: "inter", text: "كنت عارف إنو نو على فكرة 🤣🤣", next: "say1"},
+  say1: {type: "inter", text: "كنت عايز أقول ااااااا…", next: "say2"},
+  say2: {type: "q", text: "أقول اااا؟ 😅", opts: [{t: "لا إحنا بننام بدري 😴"}], next: "serious"},
+  serious: {type: "note", text: "إن دي مش لعبة، وأنا مش بتاع لعب…", sub: "بس فيه أسئلة جاية مهمة", next: "piece"},
+  piece: {type: "q", text: "إيه أكتر قطعة سوشي بتحبيها؟ 🍣", input: {ph: "اكتبي هنا"}, next: "common"},
+  common: {type: "inter", text: "إيه ده، بينا حاجات مشتركة 😁", next: "travel"},
+  travel: {type: "q", text: "إيه أكتر مكان عايزة تسافري ليه؟", input: {ph: "اكتبي المكان هنا"}, key: "travel", next: "metoo"},
+  metoo: {type: "inter", echo: "travel", text: "إيه ده، وأنا كمان ☺️", next: "ahem"},
+  ahem: {type: "inter", text: "احم احم…", next: "final"},
+  final: {type: "q", text: "مش حابة تديني المروحة بقى؟ ولا تديني رقم بابا أطلبها منه 🙈", sub: "(وعلى فكرة دي مش لعبة 😉)", opts: [
+    {t: "المجهود تحفة.. خد رقم بابا اطلبها منه 📞", input: {ph: "اكتبي رقم بابا هنا", type: "tel"}, go: "bye", full: true},
+    {t: "خضّتني يا حمزة، فيه إيه؟ 😳", go: "scared"},
+    {t: "اديني فرصة أفكر (مش كتير)", go: "bye"},
+    {t: "لا مش حابة، وإحنا صحاب 🤍", go: "bye"}]},
+  scared: {type: "inter", text: "ولا حاجة… بس بجد المرة دي 🙈", next: "final2"},
+  bye: {type: "big", text: "في النهاية، أيًا كان ردك وأيًا كان اختيارك…", sub: "هتفضلي نفس معزتك عندي، وهنفضل أصدقاء، ونطلب سوشي 🤗", area: "لو حابة تكتبي حاجة، اكتبيها هنا", btn: "تمام", next: "end"},
+  think: {type: "big", text: "خدي وقتك براحتك، مفيش أي استعجال 🤍", area: "لو حابة تقوليلي حاجة، اكتبيها هنا", btn: "تمام", next: "end"},
+  end: {type: "big", text: "شكرًا يا {n} 🤍", next: "quote"},
+  quote: {type: "quote", text: "أنا مقتنع بحاجة، فمحتاج أقولها… يمكن أنا مش عادي، فعشان كده قولتلها بالطريقة دي", quote: "When you feel a spark for someone, trying is never a loss. The real loss is choosing not to try."}
+};
+S.final2 = {...S.final, again: true, opts: S.final.opts.filter(o => o.go !== "scared")};
+const ans = {};
+const LOCK = "fan-game-played";
+let hist = [];
+const backHtml = () => hist.length ? `<button class="back-btn" type="button">رجوع ↩</button>` : "";
+function wireBack(c) {
+  const b = c.querySelector(".back-btn");
+  if (b) b.onclick = async () => {
+    if (!hist.length) return;
+    b.disabled = true;
+    const h = hist.pop();
+    log.length = h.logLen;
+    asked = h.asked;
+    deliver({event: "back", step: h.id});
+    top.el.getAnimations().forEach(a => a.cancel());
+    top.setGot(asked * BLADES_PER_Q);
+    await vanish(c);
+    show(h.id);
+  };
+}
+const nextOf = s => s.next || s.opts?.[0]?.go || (s.btn && s.next);
+function qsLeft(id) { let c = 0, g = 0; while (id && S[id] && g++ < 20) { if (S[id].type === "q") c++; id = nextOf(S[id]); } return c; }
+
+let session = Math.random().toString(36).slice(2, 10), attempt = 1, asked = 0, finished = false, log = [];
+
+/* ---------- delivery ---------- */
+function deliver(payload, keep = false) {
+  const body = {session, attempt, name: N, at: new Date().toLocaleString("ar-EG"), ...payload};
+  if (CONFIG.sheetUrl) fetch(CONFIG.sheetUrl, {method: "POST", mode: "no-cors", keepalive: keep, headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(body)}).catch(() => {});
+}
+function email(subject) {
+  if (!CONFIG.web3formsKey) return;
+  const text = log.map(r => `${r.q}\n← ${r.a}${r.d ? " — " + r.d : ""}`).join("\n\n");
+  fetch("https://api.web3forms.com/submit", {method: "POST", keepalive: true, headers: {"Content-Type": "application/json", Accept: "application/json"},
+    body: JSON.stringify({access_key: CONFIG.web3formsKey, subject, from_name: "المروحة", message: text})}).catch(() => {});
+}
+function record(q, a, d = "") { log.push({q, a, d}); deliver({event: "answer", question: q, answer: a, detail: d}); }
+addEventListener("pagehide", () => { if (!finished && log.length) { email(`إجابات ${N} (ما كملتش)`); deliver({event: "left"}, true); } });
+
+/* ---------- deck ---------- */
+const deck = $("deck");
+let backs = [];
+const order = [1, -1, 2, -2];
+function layoutBacks(n) {
+  n = Math.min(n, 4);
+  while (backs.length > n) { const b = backs.pop(); b.classList.add("out"); setTimeout(() => b.remove(), 700); }
+  while (backs.length < n) { const b = document.createElement("div"); b.className = "back"; b.style.setProperty("--p", 0); b.style.setProperty("--ap", 0); deck.prepend(b); backs.push(b); }
+  requestAnimationFrame(() => backs.forEach((b, i) => { const p = order[i]; b.style.setProperty("--p", p); b.style.setProperty("--ap", Math.abs(p)); }));
+}
+const esc = s => s.replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+
+function card(html, cls = "") {
+  deck.querySelector(".front")?.remove();
+  const c = document.createElement("article");
+  c.className = `front enter ${cls}`;
+  c.innerHTML = html;
+  deck.append(c);
+  return c;
+}
+const vanish = async c => { c.animate([{opacity: 1, transform: "none"}, {opacity: 0, transform: "translateY(-30px) scale(.94)"}], {duration: reduce ? 1 : 550, easing: "ease-in", fill: "forwards"}); await sleep(560); c.remove(); };
+
+async function flyUp(c) {
+  const a = c.getBoundingClientRect(), t = $("topFan").getBoundingClientRect();
+  const dx = t.left + t.width / 2 - (a.left + a.width / 2), dy = t.top + t.height * .55 - (a.top + a.height / 2);
+  const rot = top.finals[Math.min(top.got + 1, top.finals.length - 1)];
+  c.animate([{transform: "none", opacity: 1}, {transform: `translate(${dx}px,${dy}px) rotate(${rot}deg) scale(.12,.3)`, opacity: .15}],
+    {duration: reduce ? 1 : 850, easing: "cubic-bezier(.55,0,.25,1)", fill: "forwards"});
+  await sleep(700);
+  top.add(BLADES_PER_Q);
+  await sleep(200);
+  c.remove();
+}
+
+async function show(id) {
+  const s = S[id];
+  layoutBacks(qsLeft(nextOf(s) || ""));
+  if (s.type === "inter") {
+    if (s.echo) {
+      const c = card(`<h2></h2><p class="sub" style="opacity:0;transition:opacity .6s">${fill(s.text)}</p>`, "center");
+      c.querySelector("h2").textContent = ans[s.echo] || "";
+      await sleep(1300);
+      c.querySelector(".sub").style.opacity = 1;
+      await sleep(2300);
+      await vanish(c);
+      return show(s.next);
+    }
+    const c = card(`<h2>${fill(s.text)}</h2>${s.sub ? `<p class="sub">${fill(s.sub)}</p>` : ""}`, "center");
+    await sleep(s.sub ? 2800 : 2000);
+    await vanish(c);
+    return show(s.next);
+  }
+  if (s.type === "big") return bigCard(id, s);
+  if (s.type === "quote") {
+    const c = card(`<p class="qa">${s.text}</p><blockquote class="qe" lang="en" dir="ltr">${s.quote}</blockquote>`, "center quote");
+    return;
+  }
+  if (s.type === "note") {
+    const c = card(`${backHtml()}<h2>${fill(s.text)}</h2>${s.sub ? `<p class="sub">${fill(s.sub)}</p>` : ""}${s.btn ? `<button class="go next" type="button" style="margin-top:18px">${s.btn}</button>` : `<button class="go arrow next" type="button" aria-label="التالي">↓</button>`}`, "center");
+    c.querySelector(".next").onclick = async () => { await vanish(c); show(s.next); };
+    wireBack(c);
+    return;
+  }
+  question(id, s);
+}
+
+function question(id, s) {
+  const opts = s.opts || [{t: "", input: s.input}];
+  const only = !s.opts;
+  const confirm = only || s.note || opts.some(o => o.input);
+  const c = card(`${backHtml()}<span class="no">${ar(s.again ? asked : asked + 1)}</span><h2>${fill(s.text)}</h2>${s.sub ? `<p class="sub">${fill(s.sub)}</p>` : ""}
+<div class="opts">${only ? "" : opts.map((o, i) => `<button class="opt" data-i="${i}" type="button">${o.t}</button>`).join("")}
+<input class="field" id="inp_${id}" ${only ? "" : "hidden"} autocomplete="off" enterkeyhint="done">
+${s.note ? `<textarea class="field" id="note_${id}" rows="2" placeholder="${s.note}"></textarea>` : ""}
+${confirm ? `<button class="go" type="button" disabled>تمام ✓</button>` : ""}</div>`);
+  const inp = c.querySelector("input"), go = c.querySelector(".go"), note = c.querySelector("textarea");
+  let pick = only ? opts[0] : null;
+  if (only) inp.placeholder = s.input.ph;
+  const check = () => { if (go) go.disabled = !pick || (pick.input && !inp.value.trim()); };
+  c.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+    pick = opts[+b.dataset.i];
+    c.querySelectorAll(".opt").forEach(x => x.classList.toggle("sel", x === b));
+    if (!confirm || (!pick.input && !s.note)) return done();
+    inp.hidden = !pick.input;
+    if (pick.input) { inp.placeholder = pick.input.ph; inp.type = pick.input.type || "text"; inp.focus(); }
+    go.scrollIntoView({block: "nearest", behavior: "smooth"});
+    check();
+  });
+  wireBack(c);
+  inp.oninput = check;
+  inp.onkeydown = e => { if (e.key === "Enter" && go && !go.disabled) done(); };
+  if (go) go.onclick = done;
+  async function done() {
+    if (c.dataset.done) return;
+    c.dataset.done = 1;
+    c.querySelectorAll("button,input,textarea").forEach(b => b.disabled = true);
+    const typed = pick.input ? inp.value.trim() : "";
+    if (s.isName) herName = typed;
+    ans[id] = typed || pick.t;
+    const main = only ? typed : pick.t;
+    const detail = [only ? "" : typed, note?.value.trim() ? "ملاحظة: " + note.value.trim() : ""].filter(Boolean).join(" — ");
+    hist.push({id, asked, logLen: log.length});
+    record(s.text.replaceAll("{n}", herName || N), main, detail);
+    const box = document.createElement("div");
+    box.className = "ans";
+    box.innerHTML = "<small>إجابتك</small><b></b>";
+    box.querySelector("b").textContent = main + (detail ? " — " + detail : "");
+    c.querySelector(".opts").replaceWith(box);
+    asked++;
+    await sleep(900);
+    const to = pick.go || s.next;
+    if (to === "reject") return reject();
+    await flyUp(c);
+    if (pick.full) await completeFan();
+    show(to);
+  }
+}
+
+async function completeFan() {
+  top.add(99);
+  await sleep(500);
+  top.el.animate([{transform: "none"}, {transform: "rotate(-10deg) scale(1.15)"}, {transform: "rotate(6deg) scale(1.15)"}, {transform: "scale(1.15)"}],
+    {duration: reduce ? 1 : 1100, easing: "ease-in-out", fill: "forwards"});
+  await sleep(700);
+}
+
+function bigCard(id, s) {
+  const c = card(`${id === "bye" ? backHtml() : ""}<h2>${fill(s.text)}</h2>${s.sub ? `<p class="sub">${fill(s.sub)}</p>` : ""}
+${s.area ? `<textarea class="field" id="area_${id}" rows="4" placeholder="${s.area}"></textarea>` : ""}
+${s.btn ? `<button class="go" type="button">${s.btn}</button>` : ""}`, "center");
+  wireBack(c);
+  if (id === "end") {
+    finished = true;
+    try { localStorage.setItem(LOCK, "1"); } catch (e) {}
+    deliver({event: "done", path: log.map(r => r.a).join(" ← ")});
+    email(`إجابات ${N} 🤍`);
+    if (s.next) setTimeout(async () => { await vanish(c); show(s.next); }, reduce ? 300 : 3400);
+  }
+  if (id === "notNow") { deliver({event: "not_now"}); email(`${N} قالت مش دلوقتي`); }
+  const btn = c.querySelector(".go"), area = c.querySelector("textarea");
+  if (area) area.oninput = () => btn.textContent = area.value.trim() ? "إرسال" : "تمام";
+  if (btn) btn.onclick = async () => {
+    btn.disabled = true;
+    if (area) record("رسالة: " + s.text, area.value.trim() || "(من غير رسالة)");
+    await vanish(c);
+    if (s.action === "restart") return restart();
+    show(s.next);
+  };
+}
+
+function reject() {
+  finished = true;
+  const box = $("endBox");
+  box.innerHTML = `<h2>كل الشكر لعزيزتي، وكل الشكر للصراحة 🤍</h2>
+<label class="label" for="bye">لو حابة تسيبي رسالة، اكتبيها هنا (اختياري)</label>
+<textarea class="field" id="bye" rows="4"></textarea>
+<button class="go" type="button" id="byeGo">إرسال</button>`;
+  $("app").animate([{opacity: 1}, {opacity: 0}], {duration: reduce ? 1 : 900, fill: "forwards"});
+  $("endPage").classList.add("on");
+  $("byeGo").onclick = () => {
+    const m = $("bye").value.trim();
+    record("رسالتها الأخيرة", m || "(من غير رسالة)");
+    deliver({event: "rejected"});
+    email(`رد ${N}`);
+    box.animate([{opacity: 1}, {opacity: 0}], {duration: reduce ? 1 : 600, fill: "forwards"}).onfinish = () => {
+      box.innerHTML = `<p>هنفضل صحاب، ومبسوط إن في يوم من الأيام قابلت شخصية زيك 🤍</p>`;
+      box.animate([{opacity: 0}, {opacity: 1}], {duration: reduce ? 1 : 900, fill: "forwards"});
+    };
+  };
+}
+
+/* ---------- intro ---------- */
+const D = ms => reduce ? 1 : ms;
+async function intro() {
+  const f = $("bigFan"), layer = $("intro");
+  const first = big.finals[0];
+  layer.style.display = "grid";
+  f.style.transition = "none";
+  f.getAnimations().forEach(a => a.cancel());
+  // مقفولة: كل الأعواد متلمّة عند أول عود، والمروحة ماسكها حد بالمايل
+  big.each(() => first + 1.2 * Math.random(), 0);
+  f.style.opacity = 0;
+  f.style.transform = "translate(30vw,40vh) rotate(70deg) scale(.75)";
+  f.querySelector(".tassel").style.setProperty("--tr", "-52deg");
+  void f.offsetWidth;
+  await sleep(200);
+
+  // ١- تدخل وهي مقفولة وتتهز في الإيد
+  f.style.transition = `transform ${D(1100)}ms cubic-bezier(.2,.8,.25,1), opacity ${D(600)}ms ease`;
+  f.style.opacity = 1;
+  f.style.transform = "translate(0,4vh) rotate(52deg) scale(.95)";
+  await sleep(1150);
+  await f.animate([{transform: "translate(0,4vh) rotate(52deg) scale(.95)"}, {transform: "translate(0,3vh) rotate(44deg) scale(.95)"}, {transform: "translate(0,4vh) rotate(56deg) scale(.95)"}, {transform: "translate(0,4vh) rotate(52deg) scale(.95)"}],
+    {duration: D(700), easing: "ease-in-out"}).finished;
+  await sleep(150);
+
+  // ٢- تتفرد مرة واحدة كأن حد فردها بصباعه
+  f.style.transition = `transform ${D(900)}ms cubic-bezier(.3,1.25,.5,1)`;
+  f.style.transform = "translate(0,0) rotate(0deg) scale(1)";
+  big.each(a => a, D(900), "cubic-bezier(.3,1.25,.5,1)");
+  f.querySelector(".tassel").style.setProperty("--tr", "0deg");
+  await sleep(1150);
+
+  // ٣- تهوّي مرة واحدة
+  await f.animate([
+    {transform: "perspective(900px) rotateX(0) rotate(0)"},
+    {transform: "perspective(900px) rotateX(62deg) rotate(-5deg) translateY(-22px)", offset: .38},
+    {transform: "perspective(900px) rotateX(-16deg) rotate(2deg) translateY(6px)", offset: .72},
+    {transform: "perspective(900px) rotateX(0) rotate(0)"}], {duration: D(1100), easing: "cubic-bezier(.45,0,.3,1)"}).finished;
+  await sleep(200);
+
+  // ٤- تنزل لتحت شوية
+  f.style.transition = `transform ${D(750)}ms cubic-bezier(.4,0,.2,1)`;
+  f.style.transform = "translate(0,13vh) scale(.92)";
+  await sleep(800);
+
+  // ٥- الأعواد تتحول لكروت
+  const pv = f.querySelector(".rivet").getBoundingClientRect();
+  $("top").classList.add("on");
+  show("rules");
+  morphIn(pv.left + pv.width / 2, pv.top + pv.height / 2);
+  f.style.transition = `opacity ${D(450)}ms ease, transform ${D(700)}ms ease`;
+  f.style.opacity = 0;
+  big.each(() => 0, D(650), "ease-in");
+  await sleep(750);
+  layer.style.display = "none";
+}
+
+function morphIn(px, py) {
+  const r = deck.getBoundingClientRect();
+  const dx = px - (r.left + r.width / 2), dy = py - (r.top + r.height * 1.5);
+  const cards = [...deck.children];
+  cards.forEach((c, i) => {
+    const p = +(c.style.getPropertyValue("--p") || 0) || 0, fp = c.classList.contains("front") ? 0 : order[backs.indexOf(c)] || 0;
+    const end = fp * 14, op = c.classList.contains("front") ? 1 : 1 - Math.abs(fp) * .22;
+    c.classList.remove("enter");
+    c.animate([{transform: `translate(${dx}px,${dy}px) rotate(${fp * 38}deg) scale(.32,.42)`, opacity: 0},
+      {transform: `translate(${dx * .2}px,${dy * .2}px) rotate(${fp * 16}deg) scale(.9)`, opacity: op, offset: .6},
+      {transform: `rotate(${end}deg)`, opacity: op}],
+      {duration: D(1150), delay: D(Math.abs(fp) * 70), easing: "cubic-bezier(.25,.8,.3,1)", fill: "backwards"});
+  });
+}
+
+async function serverLocked() {
+  if (!CONFIG.sheetUrl) return null;
+  try {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 8000);
+    const r = await fetch(CONFIG.sheetUrl + "?action=status&t=" + Date.now(), {signal: ctl.signal});
+    clearTimeout(t);
+    const j = await r.json();
+    return !!j.locked;
+  } catch (e) { return null; }
+}
+async function start() {
+  let local = false;
+  try {
+    if (location.hash === "#reset") { localStorage.removeItem(LOCK); history.replaceState(null, "", location.pathname); }
+    local = !!localStorage.getItem(LOCK);
+  } catch (e) {}
+  const srv = await serverLocked();
+  if (srv === false) { try { localStorage.removeItem(LOCK); } catch (e) {} }
+  if (srv === true || (srv === null && local)) return played();
+  await intro();
+}
+function played() {
+  $("app").style.opacity = 0;
+  $("intro").style.display = "none";
+  $("endBox").innerHTML = `<h2>اللعبة دي اتلعبت خلاص 🤍</h2><p>ومعزتك عندي زي ما هي</p>`;
+  $("endPage").classList.add("on");
+}
+async function restart() {
+  attempt++; asked = 0; log = []; finished = false; herName = ""; hist = [];
+  layoutBacks(0);
+  top.reset();
+  top.el.getAnimations().forEach(a => a.cancel());
+  $("top").classList.remove("on");
+  await sleep(700);
+  start();
+}
+start();
+}
+</script>
+</body>
+</html>

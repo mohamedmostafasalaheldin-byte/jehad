@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>THE SPARK</title>
 <meta name="claude:search" content="A dark, mobile-first interactive page in Arabic where a black bamboo hand fan with a blue peony panel opens, waves once and turns into an arc of question cards. Each answered card flies up and becomes a slat of a smaller fan that builds like a progress bar. It resembles a card carousel or a personal quiz.">
-<script src="content.js"></script>
-<script src="config.js"></script>
+<script src="content.js?v=6"></script>
+<script src="config.js?v=6"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,300;1,500&family=El+Messiri:wght@500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
@@ -226,8 +226,10 @@ function customStep(c) {
 function buildFlow(cfg) {
   const custom = (cfg && cfg.custom) || {};
   for (const id in custom) if (/^c_[a-z0-9]+$/.test(id)) S[id] = customStep(custom[id]);
-  let flow = (cfg && Array.isArray(cfg.flow)) ? cfg.flow : window.FAN_FLOW;
-  flow = flow.filter(id => S[id] && !window.FAN_TAIL.includes(id));
+  const TAIL = window.FAN_TAIL || ["final", "scared", "bye", "end", "quote", "played"];
+  const DEF = window.FAN_FLOW || ["rules", "name", "hello", "w1", "w2", "w3", "knew", "say1", "say2", "serious", "piece", "common", "travel", "metoo", "ahem"];
+  let flow = (cfg && Array.isArray(cfg.flow) && cfg.flow.length) ? cfg.flow : DEF;
+  flow = flow.filter(id => S[id] && !TAIL.includes(id));
   flow.forEach((id, i) => { S[id].next = flow[i + 1] || "final"; });
   START = flow[0] || "final";
   const qs = flow.filter(id => S[id].type === "q").length + 1;

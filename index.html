@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>المروحة</title>
+<title>THE SPARK</title>
 <meta name="claude:search" content="A dark, mobile-first interactive page in Arabic where a black bamboo hand fan with a blue peony panel opens, waves once and turns into an arc of question cards. Each answered card flies up and becomes a slat of a smaller fan that builds like a progress bar. It resembles a card carousel or a personal quiz.">
 <script src="content.js"></script>
 <script src="config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=El+Messiri:wght@500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,300;1,500&family=El+Messiri:wght@500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#050607;--bgtop:#0d2636;--ink:#eef7fb;--blue:#2aa3dc;--deep:#0a3552;--soft:#bfe9fb;--c1:#2c9fd5;--c2:#136597;--c3:#0a3552;--fh:"El Messiri";--fb:"Tajawal";--fq:"Cormorant Garamond"}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -36,6 +36,12 @@ button,input,textarea{font:inherit;color:inherit}
 
 /* intro layer */
 #intro{position:fixed;inset:0;display:grid;place-items:center;z-index:30;pointer-events:none}
+.brand{position:absolute;left:0;right:0;top:calc(13svh + env(safe-area-inset-top));text-align:center;opacity:0;transform:translateY(14px);transition:opacity 1.2s ease,transform 1.2s ease}
+.brand.on{opacity:1;transform:none}
+.brand.out{opacity:0;transform:translateY(-12px);transition-duration:.6s}
+.brand b{display:block;font:600 clamp(34px,10vw,52px)/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.32em;margin-inline-start:.32em;color:#fff}
+.brand i{display:block;margin-top:12px;font:italic 300 clamp(17px,4.8vw,22px)/1.3 "Cormorant Garamond",Georgia,serif;letter-spacing:.04em;color:var(--soft)}
+.brand::after{content:"";display:block;width:46px;height:1px;margin:16px auto 0;background:var(--blue)}
 #intro .fan{--R:min(44vw,230px);transition:transform .8s cubic-bezier(.4,0,.2,1),opacity .7s ease}
 
 /* top progress fan */
@@ -106,7 +112,7 @@ button,input,textarea{font:inherit;color:inherit}
   <main class="stage" id="stage"><div class="deck" id="deck"></div></main>
 </div>
 
-<div id="intro"><div class="fan" id="bigFan"></div></div>
+<div id="intro"><div class="brand" id="brand" lang="en" dir="ltr"><b id="brandT">THE SPARK</b><i id="brandS">Where our forever begins.</i></div><div class="fan" id="bigFan"></div></div>
 
 <style>
 #endPage{position:fixed;inset:0;z-index:50;background:#030304;display:grid;place-items:center;padding:24px;opacity:0;pointer-events:none;transition:opacity 1.2s ease}
@@ -222,6 +228,8 @@ function applyConfig(cfg) {
   mkFinal2();
   const th = {...window.FAN_THEME, ...(cfg.theme || {})};
   if (th.name) N = th.name;
+  if (th.title) { $("brandT").textContent = th.title; document.title = th.title; }
+  if (th.tagline) $("brandS").textContent = th.tagline;
   const r = document.documentElement.style, hex = v => /^#[0-9a-f]{6}$/i.test(v || "");
   [["--blue", th.accent], ["--c1", th.card1], ["--c2", th.card2], ["--c3", th.card3], ["--bgtop", th.bgTop], ["--bg", th.bg]].forEach(([k, v]) => { if (hex(v)) r.setProperty(k, v); });
   const fams = [];
@@ -450,6 +458,9 @@ async function intro() {
   const f = $("bigFan"), layer = $("intro");
   const first = big.finals[0];
   layer.style.display = "grid";
+  const br = $("brand");
+  br.classList.remove("out");
+  requestAnimationFrame(() => br.classList.add("on"));
   f.style.transition = "none";
   f.getAnimations().forEach(a => a.cancel());
   // مقفولة: كل الأعواد متلمّة عند أول عود، والمروحة ماسكها حد بالمايل
@@ -485,6 +496,7 @@ async function intro() {
   await sleep(200);
 
   // ٤- تنزل لتحت شوية
+  br.classList.add("out");
   f.style.transition = `transform ${D(750)}ms cubic-bezier(.4,0,.2,1)`;
   f.style.transform = "translate(0,13vh) scale(.92)";
   await sleep(800);

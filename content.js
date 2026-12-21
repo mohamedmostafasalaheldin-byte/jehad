@@ -43,6 +43,7 @@ window.FAN_ORDER = [
 
 window.FAN_THEME = {
   name: "جهاد",
+  title: "THE SPARK", tagline: "Where our forever begins.",
   fontHead: "El Messiri", fontBody: "Tajawal", fontQuote: "Cormorant Garamond",
   accent: "#2aa3dc", card1: "#2c9fd5", card2: "#136597", card3: "#0a3552",
   bgTop: "#0d2636", bg: "#050607"

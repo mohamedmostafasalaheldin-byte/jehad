@@ -119,8 +119,10 @@ summary{cursor:pointer;color:var(--soft)}
     <!-- ========== الشكل ========== -->
     <section id="tab-look" hidden style="display:grid;gap:12px">
       <div class="box">
-        <h2>الاسم</h2>
+        <h2>الأسماء</h2>
         <div class="field"><label for="th-name">الاسم اللي بيظهر لو هي ماكتبتش اسمها</label><input id="th-name" data-th="name"></div>
+        <div class="field"><label for="th-title">اسم اللعبة (بيظهر في أول الموقع)</label><input id="th-title" dir="ltr"></div>
+        <div class="field"><label for="th-tagline">السطر اللي تحته</label><input id="th-tagline" dir="ltr"></div>
       </div>
       <div class="box">
         <h2>الخطوط</h2>
@@ -316,6 +318,7 @@ function setTheme(k, v) { if (v === THEME[k]) delete draft.theme[k]; else draft.
 function renderLook() {
   $("th-name").value = thv("name") || "";
   $("th-name").oninput = e => setTheme("name", e.target.value);
+  ["title", "tagline"].forEach(k => { $("th-" + k).value = thv(k) || ""; $("th-" + k).oninput = e => setTheme(k, e.target.value); });
   [["fontHead", AR_FONTS], ["fontBody", AR_FONTS], ["fontQuote", EN_FONTS]].forEach(([k, list]) => {
     const s = $("th-" + k);
     s.replaceChildren(...list.map(f => { const o = el("option", "", f); o.value = f; o.style.fontFamily = `"${f}"`; return o; }));

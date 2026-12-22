@@ -6,8 +6,8 @@
 <title>THE SPARK</title>
 <meta name="claude:search" content="A dark, mobile-first interactive page in Arabic where a black bamboo hand fan with a blue peony panel opens, waves once and turns into an arc of question cards. Each answered card flies up and becomes a slat of a smaller fan that builds like a progress bar. It resembles a card carousel or a personal quiz.">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script src="content.js?v=7"></script>
-<script src="config.js?v=7"></script>
+<script src="content.js?v=8"></script>
+<script src="config.js?v=8"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,300;1,500&family=El+Messiri:wght@500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
@@ -99,6 +99,7 @@ button,input,textarea{font:inherit;color:inherit}
 .enter{animation:enter .7s cubic-bezier(.22,.9,.25,1) both}
 @keyframes enter{from{opacity:0;transform:rotate(13deg)}to{opacity:1;transform:none}}
 .opt,.go{min-height:46px}
+.front:has(.back-btn){padding-top:62px}
 .front .back-btn{position:absolute;top:14px;left:14px;min-height:34px;padding:4px 12px;border-radius:99px;font-size:14px;font-weight:700;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.25);cursor:pointer;z-index:2}
 .front.center .back-btn{position:absolute}
 .front.quote{justify-content:center;gap:26px;background:linear-gradient(170deg,#0d1f2b,#071119 70%,#050a0f);border-color:rgba(120,205,245,.35)}

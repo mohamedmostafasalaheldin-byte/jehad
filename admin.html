@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>لوحة الأدمن</title>
-<script src="content.js?v=8"></script>
-<script src="config.js?v=8"></script>
+<script src="content.js?v=9"></script>
+<script src="config.js?v=9"></script>
 <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#06090c;--card:#0d1820;--line:rgba(120,205,245,.2);--blue:#2aa3dc;--soft:#9fc3d4;--ink:#eef7fb;--red:#e5484d;--green:#3ec28f}
@@ -161,7 +161,7 @@ const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const when = s => { const d = new Date(s); return isNaN(d) ? s : d.toLocaleString("ar-EG", {dateStyle: "medium", timeStyle: "short"}); };
 const NAMES = {answer: "إجابة", back: "رجعت سؤال", left: "قفلت الصفحة قبل ما تخلص", done: "خلصت اللعبة", reset: "ريسيت", not_now: "مش دلوقتي", rejected: "رفض"};
-const KINDS = {q: "سؤال", inter: "كارت بيظهر ويختفي", note: "كارت بزرار", big: "كارت كبير", quote: "الكارت الأخير", page: "صفحة", ring: "علبة الخاتم"};
+const KINDS = {credit: "آخر شاشة", q: "سؤال", inter: "كارت بيظهر ويختفي", note: "كارت بزرار", big: "كارت كبير", quote: "الكارت الأخير", page: "صفحة", ring: "علبة الخاتم"};
 const AR_FONTS = ["El Messiri", "Tajawal", "Cairo", "Reem Kufi", "Amiri", "Changa", "Lalezar", "Almarai", "IBM Plex Sans Arabic", "Noto Kufi Arabic", "Readex Pro", "Marhey", "Lemonada", "Aref Ruqaa", "Mada", "Rakkas", "Harmattan", "Baloo Bhaijaan 2"];
 const EN_FONTS = ["Cormorant Garamond", "Playfair Display", "Lora", "Libre Baskerville", "Dancing Script", "Great Vibes", "Parisienne", "Merriweather"];
 const COLORS = [["accent", "اللون المميز"], ["card1", "الكارت (فوق)"], ["card2", "الكارت (النص)"], ["card3", "الكارت (تحت)"], ["bgTop", "الخلفية (فوق)"], ["bg", "الخلفية"]];

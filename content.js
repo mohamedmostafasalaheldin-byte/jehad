@@ -29,7 +29,8 @@ window.FAN_STEPS = {
   think: {type: "big", text: "خدي وقتك براحتك، مفيش أي استعجال 🤍", area: "لو حابة تقوليلي حاجة، اكتبيها هنا", btn: "تمام", next: "end"},
   end: {type: "big", text: "شكرًا يا {n} 🤍", next: "quote"},
   played: {type: "page", text: "اللعبة دي اتلعبت خلاص 🤍", sub: "ومعزتك عندي زي ما هي"},
-  quote: {type: "quote", text: "أنا مقتنع بحاجة، فمحتاج أقولها… يمكن أنا مش عادي، فعشان كده قولتلها بالطريقة دي", quote: "When you feel a spark for someone, trying is never a loss. The real loss is choosing not to try."}
+  quote: {type: "quote", text: "أنا مقتنع بحاجة، فمحتاج أقولها… يمكن أنا مش عادي، فعشان كده قولتلها بالطريقة دي", quote: "When you feel a spark for someone, trying is never a loss. The real loss is choosing not to try.", next: "credit"},
+  credit: {type: "credit", text: "Created for", sub: "{n}", btn: "إغلاق"},
 };
 
 // أسماء الكروت في الداشبورد
@@ -40,7 +41,7 @@ window.FAN_NAMES = {
   serious: "كارت دي مش لعبة", piece: "سؤال السوشي", common: "كارت حاجات مشتركة",
   travel: "سؤال السفر", metoo: "كارت وأنا كمان", ahem: "كارت احم احم",
   final: "السؤال الأخير", scared: "كارت خضّتني", bye: "رسالة النهاية (بتظهر لو قالت لا بس)",
-  end: "كارت الشكر", quote: "الكارت الأخير", played: "صفحة اتلعبت خلاص",
+  end: "كارت الشكر", quote: "كارت الجملة الإنجليزي", credit: "آخر شاشة (Created for)", played: "صفحة اتلعبت خلاص",
   ringYes: "علبة الخاتم (لو قالت المجهود تحفة)", ringNo: "علبة الخاتم (لو قالت لا)"
 };
 
@@ -48,7 +49,7 @@ window.FAN_NAMES = {
 window.FAN_FLOW = ["rules", "name", "hello", "w1", "w2", "w3", "knew", "say1", "say2", "serious", "piece", "common", "travel", "metoo", "ahem"];
 
 // الجزء الأخير الثابت
-window.FAN_TAIL = ["final", "scared", "ringYes", "ringNo", "bye", "end", "quote", "played"];
+window.FAN_TAIL = ["final", "scared", "ringYes", "ringNo", "bye", "end", "quote", "credit", "played"];
 
 window.FAN_THEME = {
   name: "جهاد",

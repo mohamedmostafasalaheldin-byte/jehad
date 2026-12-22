@@ -18,10 +18,12 @@ window.FAN_STEPS = {
   metoo: {type: "inter", echo: "travel", text: "إيه ده، وأنا كمان ☺️", next: "ahem"},
   ahem: {type: "inter", text: "احم احم…", next: "final"},
   final: {type: "q", text: "مش حابة تديني المروحة بقى؟ ولا تديني رقم بابا أطلبها منه 🙈", sub: "(وعلى فكرة دي مش لعبة 😉)", opts: [
-    {t: "المجهود تحفة.. خد رقم بابا اطلبها منه 📞", input: {ph: "اكتبي رقم بابا هنا", type: "tel"}, go: "bye", full: true},
+    {t: "المجهود تحفة.. خد رقم بابا اطلبها منه 📞", input: {ph: "اكتبي رقم بابا هنا", type: "tel"}, go: "ringYes", full: true},
     {t: "خضّتني يا حمزة، فيه إيه؟ 😳", go: "scared"},
     {t: "اديني فرصة أفكر (مش كتير)", go: "bye"},
-    {t: "لا مش حابة، وإحنا صحاب 🤍", go: "bye"}]},
+    {t: "لا مش حابة، وإحنا صحاب 🤍", go: "ringNo"}]},
+  ringYes: {type: "ring", mode: "open", text: "", btn: "كمّل", next: "bye"},
+  ringNo: {type: "ring", mode: "closed", text: "العلبة دي هتفضل موجودة", btn: "كمّل", next: "bye"},
   scared: {type: "inter", text: "ولا حاجة… بس بجد المرة دي 🙈", next: "final2"},
   bye: {type: "big", text: "في النهاية، أيًا كان ردك وأيًا كان اختيارك…", sub: "هتفضلي نفس معزتك عندي، وهنفضل أصدقاء، ونطلب سوشي 🤗", area: "لو حابة تكتبي حاجة، اكتبيها هنا", btn: "تمام", next: "end"},
   think: {type: "big", text: "خدي وقتك براحتك، مفيش أي استعجال 🤍", area: "لو حابة تقوليلي حاجة، اكتبيها هنا", btn: "تمام", next: "end"},
@@ -38,14 +40,15 @@ window.FAN_NAMES = {
   serious: "كارت دي مش لعبة", piece: "سؤال السوشي", common: "كارت حاجات مشتركة",
   travel: "سؤال السفر", metoo: "كارت وأنا كمان", ahem: "كارت احم احم",
   final: "السؤال الأخير", scared: "كارت خضّتني", bye: "رسالة النهاية",
-  end: "كارت الشكر", quote: "الكارت الأخير", played: "صفحة اتلعبت خلاص"
+  end: "كارت الشكر", quote: "الكارت الأخير", played: "صفحة اتلعبت خلاص",
+  ringYes: "علبة الخاتم (لو قالت المجهود تحفة)", ringNo: "علبة الخاتم (لو قالت لا)"
 };
 
 // ترتيب الكروت الأصلي (الجزء اللي ينفع يتعدل ترتيبه ويتمسح ويتضاف فيه)
 window.FAN_FLOW = ["rules", "name", "hello", "w1", "w2", "w3", "knew", "say1", "say2", "serious", "piece", "common", "travel", "metoo", "ahem"];
 
 // الجزء الأخير الثابت
-window.FAN_TAIL = ["final", "scared", "bye", "end", "quote", "played"];
+window.FAN_TAIL = ["final", "scared", "ringYes", "ringNo", "bye", "end", "quote", "played"];
 
 window.FAN_THEME = {
   name: "جهاد",

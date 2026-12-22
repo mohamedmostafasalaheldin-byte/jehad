@@ -161,7 +161,7 @@ const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const when = s => { const d = new Date(s); return isNaN(d) ? s : d.toLocaleString("ar-EG", {dateStyle: "medium", timeStyle: "short"}); };
 const NAMES = {answer: "إجابة", back: "رجعت سؤال", left: "قفلت الصفحة قبل ما تخلص", done: "خلصت اللعبة", reset: "ريسيت", not_now: "مش دلوقتي", rejected: "رفض"};
-const KINDS = {q: "سؤال", inter: "كارت بيظهر ويختفي", note: "كارت بزرار", big: "كارت كبير", quote: "الكارت الأخير", page: "صفحة"};
+const KINDS = {q: "سؤال", inter: "كارت بيظهر ويختفي", note: "كارت بزرار", big: "كارت كبير", quote: "الكارت الأخير", page: "صفحة", ring: "علبة الخاتم"};
 const AR_FONTS = ["El Messiri", "Tajawal", "Cairo", "Reem Kufi", "Amiri", "Changa", "Lalezar", "Almarai", "IBM Plex Sans Arabic", "Noto Kufi Arabic", "Readex Pro", "Marhey", "Lemonada", "Aref Ruqaa", "Mada", "Rakkas", "Harmattan", "Baloo Bhaijaan 2"];
 const EN_FONTS = ["Cormorant Garamond", "Playfair Display", "Lora", "Libre Baskerville", "Dancing Script", "Great Vibes", "Parisienne", "Merriweather"];
 const COLORS = [["accent", "اللون المميز"], ["card1", "الكارت (فوق)"], ["card2", "الكارت (النص)"], ["card3", "الكارت (تحت)"], ["bgTop", "الخلفية (فوق)"], ["bg", "الخلفية"]];
